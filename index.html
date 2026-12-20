@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheared — Live Dashboard</title>
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  :root{ --red:#BE2B2E; --ink:#232323; --cream:#F7F3EA; --paper:#fffdf8; --muted:#8d8780;
+         --line:#e6dfd0; --green:#2E7D32; --amber:#C9922B; }
+  body{ background:var(--cream); font-family:"Helvetica Neue",Arial,sans-serif; color:var(--ink);
+        max-width:460px; margin:0 auto; padding-bottom:30px; }
+  .top{ background:var(--ink); color:#fff; padding:16px 18px 18px; position:relative; }
+  .top:before{ content:""; position:absolute; top:0; left:0; right:0; height:5px; background:var(--red); }
+  .brand{ font-weight:800; letter-spacing:.5px; font-size:17px; } .brand span{ color:var(--red); }
+  .brand small{ display:block; font-weight:600; letter-spacing:3px; font-size:8.5px; color:#bdb6ab; margin-top:1px; }
+  .daterow{ display:flex; justify-content:space-between; align-items:baseline; margin-top:12px; }
+  .daterow .d{ font-size:12px; color:#cfc9bf; } .daterow .live{ font-size:10px; color:#9ad19c; font-weight:700; letter-spacing:.5px; }
+  .live:before{ content:"● "; }
+
+  .hero{ background:var(--ink); color:#fff; margin:0 0 0; padding:4px 18px 22px; display:flex; align-items:center; gap:16px; }
+  .ring{ width:118px; height:118px; border-radius:50%; flex:0 0 auto;
+         background:conic-gradient(var(--green) 0 78%, #3c3c3c 78% 100%);
+         display:flex; align-items:center; justify-content:center; }
+  .ring .in{ width:92px; height:92px; border-radius:50%; background:var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ring .in b{ font-size:24px; } .ring .in s{ font-size:9px; color:#9ad19c; text-decoration:none; letter-spacing:.5px; margin-top:2px; }
+  .herot .k{ color:var(--red); font-weight:800; letter-spacing:1.5px; font-size:10px; text-transform:uppercase; }
+  .herot .big{ font-size:30px; font-weight:800; margin:2px 0 2px; }
+  .herot .big small{ font-size:14px; color:#bdb6ab; font-weight:600; }
+  .herot p{ font-size:11px; color:#cfc9bf; line-height:1.4; }
+  .bar{ height:7px; background:#3a3a3a; border-radius:4px; margin:8px 18px 0; overflow:hidden; }
+  .bar i{ display:block; height:100%; width:78%; background:var(--green); }
+  .barlab{ display:flex; justify-content:space-between; padding:5px 18px 0; font-size:9.5px; color:#9a938a; }
+
+  .wrap{ padding:14px; }
+  .card{ background:var(--paper); border:1px solid var(--line); border-radius:13px; padding:14px 15px; margin-bottom:12px; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+  .card h4{ font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--red); border-bottom:2px solid var(--line); padding-bottom:8px; margin-bottom:4px; }
+  .kpi{ display:flex; align-items:center; gap:11px; padding:10px 0; border-bottom:1px dashed var(--line); }
+  .kpi:last-child{ border-bottom:0; }
+  .dot{ width:11px; height:11px; border-radius:50%; flex:0 0 auto; }
+  .dot.g{ background:var(--green);} .dot.a{ background:var(--amber);} .dot.r{ background:var(--red);}
+  .kpi .nm{ flex:1; font-size:12.5px; color:#555; }
+  .kpi .val{ font-size:17px; font-weight:800; text-align:right; }
+  .kpi .val small{ font-size:11px; color:var(--muted); font-weight:600; }
+
+  .goals{ background:var(--ink); color:#fff; border-radius:13px; padding:14px 15px; margin-bottom:6px; }
+  .goals .gh{ font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--red); font-weight:800; margin-bottom:8px; }
+  .gg{ display:grid; grid-template-columns:1fr 1fr; gap:9px 14px; }
+  .gg div{ font-size:12px; color:#e6e1d8; } .gg b{ color:#fff; }
+  .trendcard svg{ width:100%; display:block; margin-top:2px; }
+  .legend{ display:flex; gap:16px; font-size:10px; color:var(--muted); margin-top:8px; }
+  .legend i{ display:inline-block; width:16px; height:0; border-top:3px solid; vertical-align:middle; margin-right:5px; }
+  .pace .prow{ padding:11px 0; border-bottom:1px dashed var(--line); } .pace .prow:last-child{ padding-bottom:2px; border-bottom:0; }
+  .pace .ptop{ display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px; margin-bottom:7px; }
+  .pace .ptop .nm{ color:#555; } .pace .ptop .amt{ font-weight:800; } .pace .ptop .amt small{ color:var(--muted); font-weight:600; font-size:11px; }
+  .ptrack{ position:relative; height:10px; background:#ece5d6; border-radius:5px; margin-top:12px; }
+  .ptrack i{ display:block; height:100%; border-radius:5px; }
+  .ptrack .mk{ position:absolute; top:-4px; width:2px; height:18px; background:var(--ink); }
+  .ptrack .mk:after{ content:"pace"; position:absolute; top:-11px; left:-8px; font-size:7.5px; color:var(--ink); font-weight:800; letter-spacing:.3px; }
+  .pstat{ font-size:10.5px; font-weight:800; margin-top:6px; }
+  .pstat.ahead{ color:var(--green); } .pstat.behind{ color:var(--red); }
+  .note{ text-align:center; font-size:10px; color:var(--muted); margin-top:14px; line-height:1.5; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">SHEARED<span>.</span><small>THE BARBERSHOP</small></div>
+    <div class="daterow"><div class="d">Saturday · today</div><div class="live">live · synced 6:04 AM</div></div>
+  </div>
+
+  <div class="hero">
+    <div class="ring"><div class="in"><b>$1,284</b><s>78% OF PACE</s></div></div>
+    <div class="herot">
+      <div class="k">Master Critical · today</div>
+      <div class="big">$1,650 <small>/ day goal</small></div>
+      <p>The one number that drives the other seven. $366 to go with the afternoon rush still ahead.</p>
+    </div>
+  </div>
+  <div class="bar"><i></i></div>
+  <div class="barlab"><span>$0</span><span>pace $1,650</span></div>
+
+  <div class="wrap">
+    <div class="card">
+      <h4>Operations</h4>
+      <div class="kpi"><div class="dot g"></div><div class="nm">Revenue / hour</div><div class="val">$81 <small>/ $77</small></div></div>
+      <div class="kpi"><div class="dot a"></div><div class="nm">Appointments / day</div><div class="val">27 <small>/ 29</small></div></div>
+      <div class="kpi"><div class="dot g"></div><div class="nm">No-show rate</div><div class="val">4.1% <small>/ &lt;5%</small></div></div>
+    </div>
+
+    <div class="card">
+      <h4>Marketing</h4>
+      <div class="kpi"><div class="dot a"></div><div class="nm">New appts / week</div><div class="val">44 <small>/ 50</small></div></div>
+      <div class="kpi"><div class="dot g"></div><div class="nm">Reactivated / week</div><div class="val">33 <small>/ 30</small></div></div>
+      <div class="kpi"><div class="dot r"></div><div class="nm">Conversion rate</div><div class="val">19% <small>/ 25%</small></div></div>
+    </div>
+
+    <div class="card">
+      <h4>Sales</h4>
+      <div class="kpi"><div class="dot g"></div><div class="nm">Add-on rate (beard / ear+nose)</div><div class="val">38% <small>/ 35%</small></div></div>
+      <div class="kpi"><div class="dot a"></div><div class="nm">Rev / barber (Tier avg)</div><div class="val">$2.3k <small>/ 2.5–3k</small></div></div>
+      <div class="kpi"><div class="dot g"></div><div class="nm">Avg ticket</div><div class="val">$54 <small>/ $50–60</small></div></div>
+    </div>
+
+    <div class="card">
+      <h4>Customer Success</h4>
+      <div class="kpi"><div class="dot g"></div><div class="nm">Weeks between visits</div><div class="val">3.6 <small>/ &lt;4</small></div></div>
+      <div class="kpi"><div class="dot r"></div><div class="nm">30-day retention</div><div class="val">52% <small>/ 61%</small></div></div>
+      <div class="kpi"><div class="dot a"></div><div class="nm">App downloads / week</div><div class="val">24 <small>/ 30</small></div></div>
+    </div>
+
+    <div class="card trendcard">
+      <h4>Master Critical · last 12 weeks</h4>
+      <svg viewBox="0 0 430 132" width="100%" height="124" preserveAspectRatio="none">
+        <line x1="0" y1="31" x2="430" y2="31" stroke="#8d8780" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <polygon points="15,98 50,92 85,96 120,84 155,88 190,76 225,80 260,66 295,70 330,58 365,54 415,50 415,132 15,132"
+                 fill="#2E7D32" fill-opacity="0.10"/>
+        <polyline points="15,98 50,92 85,96 120,84 155,88 190,76 225,80 260,66 295,70 330,58 365,54 415,50"
+                  fill="none" stroke="#2E7D32" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="415" cy="50" r="4.5" fill="#2E7D32"/>
+      </svg>
+      <div class="legend">
+        <span><i style="border-color:#2E7D32"></i>avg daily revenue</span>
+        <span><i style="border-color:#8d8780;border-top-style:dashed"></i>$1,650 goal</span>
+      </div>
+      <div style="font-size:11px;color:#555;margin-top:9px;line-height:1.45">Trending up — closing the gap to goal, roughly +$30/week. At this slope you cross the line in about 5 weeks.</div>
+    </div>
+
+    <div class="card pace">
+      <h4>Pacing to annual goal</h4>
+      <div class="prow">
+        <div class="ptop"><span class="nm">Revenue</span><span class="amt">$468k <small>/ $600k</small></span></div>
+        <div class="ptrack"><i style="width:78%;background:var(--amber)"></i><span class="mk" style="left:83%"></span></div>
+        <div class="pstat behind">5% behind the pace you need — closing, watch it</div>
+      </div>
+      <div class="prow">
+        <div class="ptop"><span class="nm">Appointments</span><span class="amt">21.1k <small>/ 24k</small></span></div>
+        <div class="ptrack"><i style="width:88%;background:var(--green)"></i><span class="mk" style="left:83%"></span></div>
+        <div class="pstat ahead">5% ahead of pace</div>
+      </div>
+      <div class="prow">
+        <div class="ptop"><span class="nm">New clients</span><span class="amt">1,540 <small>/ 2,000</small></span></div>
+        <div class="ptrack"><i style="width:77%;background:var(--amber)"></i><span class="mk" style="left:83%"></span></div>
+        <div class="pstat behind">6% behind pace</div>
+      </div>
+    </div>
+
+    <div class="note">Sample numbers for the mockup. Real figures and real history sync from Zenoti once connected.<br>Built from your Same-Pager · Jose Picon</div>
+  </div>
+</body>
+</html>
